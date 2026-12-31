@@ -1,4 +1,4 @@
-const CACHE = "meu-livro-caixa-v1-20261231";
+const CACHE = "meu-livro-caixa-v2-20261231-flag";
 const ARQUIVOS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
