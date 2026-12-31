@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<title>Meu Livro Caixa</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f1e8;--surface:#fffdf7;--surface2:#efe9da;--text:#1d241f;--dim:#6b7268;--border:#ddd5c2;--felt:#0b3d2e;--felt2:#07271d;--gold:#c9971c;--pos:#1e7d46;--neg:#b3261e;--shadow:0 8px 24px rgba(20,30,20,.12)}
+@media(prefers-color-scheme:dark){:root{--bg:#101511;--surface:#1a201b;--surface2:#242c25;--text:#f0ead8;--dim:#a9b0a2;--border:#333d34;--gold:#e8c15a;--pos:#4cc38a;--neg:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:92px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(160deg,var(--felt),var(--felt2));color:#f5efe0;padding:16px 18px calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+header h1{font-size:21px;margin:0;flex:1}header .sub{font-size:13px;color:#a8c3b2;margin-top:2px}
+.icon-btn{border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;min-width:44px;min-height:44px;font-size:19px;cursor:pointer}
+main{max-width:720px;margin:0 auto;padding:16px 14px 8px}
+section{margin-bottom:22px}.sec-head{display:flex;align-items:center;gap:10px;margin:4px 2px 10px}.sec-head h2{font-size:18px;margin:0;flex:1}
+.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:0 2px 12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.saldo-card{background:linear-gradient(160deg,var(--felt),var(--felt2));color:#f5efe0;border:0}
+.saldo-card .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a8c3b2;margin:0}
+.saldo-card .v{font-size:clamp(30px,9vw,42px);font-weight:900;margin:4px 0;white-space:nowrap}
+.totais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.totais .k{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:#a8c3b2;margin:0;white-space:nowrap}
+.totais .v{font-size:clamp(12.5px,3.9vw,16px);font-weight:800;margin:3px 0 0;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.saldo-card .pos{color:#7ee2ae}.saldo-card .neg{color:#ffb4ab}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.btn{border:0;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;background:var(--surface2);color:var(--text)}
+.btn.entrada{background:var(--pos);color:#fff}.btn.saida{background:var(--neg);color:#fff}.btn.ouro{background:var(--gold);color:#1a1405}
+.btn-nova{border:0;border-radius:999px;background:var(--gold);color:#1a1405;padding:9px 14px;font-weight:800;cursor:pointer;min-height:40px}
+.mes-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}.mes-nav b{flex:1;text-align:center;text-transform:capitalize}
+.mes-nav button{border:0;border-radius:999px;background:var(--surface2);color:var(--text);min-width:44px;min-height:44px;font-size:18px;cursor:pointer}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:18px;padding:13px 14px;margin-bottom:9px;cursor:pointer;color:var(--text)}
+.item .ic{font-size:22px;width:42px;height:42px;border-radius:14px;background:var(--surface2);display:grid;place-content:center;flex:0 0 auto}
+.item .grow{flex:1;min-width:0}.item .t1{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .t2{display:block;font-size:13px;color:var(--dim);margin-top:2px}
+.item .valor{font-weight:900;white-space:nowrap}
+.selo{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;background:var(--surface2);color:var(--dim);margin-left:6px;vertical-align:2px}
+.selo.pendente{background:#f7e3a1;color:#6b5200}.selo.pago{background:#cdeeda;color:#14532d}.selo.vencida{background:#f6c9c5;color:#7a1710}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.fchip{border:0;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;min-height:40px;background:var(--surface2);color:var(--dim);cursor:pointer}
+.fchip.on{background:var(--felt);color:#f5efe0}
+.vazio{text-align:center;padding:26px 16px;border:1px dashed var(--border);border-radius:20px;color:var(--dim)}
+.barra{height:12px;border-radius:999px;background:var(--surface2);overflow:hidden;margin:8px 0}.barra>i{display:block;height:100%;background:var(--gold);border-radius:999px}
+.linha-mes{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--border);font-size:14px}
+.linha-mes .grow{flex:1;text-transform:capitalize}.linha-mes b{white-space:nowrap}
+.barras{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}
+.barras .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.barras .par{display:flex;align-items:flex-end;gap:3px;height:96px}.barras .b{width:13px;border-radius:5px 5px 0 0;min-height:2px}
+.barras .rot{font-size:11px;color:var(--dim);text-transform:capitalize}
+.pizza{width:150px;height:150px;border-radius:50%;margin:8px auto}
+.legenda{font-size:14px}.legenda div{display:flex;gap:8px;align-items:center;padding:5px 0}.legenda .ponto{width:13px;height:13px;border-radius:4px;flex:0 0 auto}
+.legenda .grow{flex:1}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{border:0;background:none;color:var(--dim);font-size:11px;font-weight:700;padding:6px 2px;border-radius:14px;cursor:pointer}
+nav.tabs button .ic{display:block;font-size:20px;margin-bottom:2px}nav.tabs button.on{color:var(--felt);background:var(--surface2)}
+@media(prefers-color-scheme:dark){nav.tabs button.on{color:var(--gold)}}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}.sheet{background:var(--surface);color:var(--text);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet-head{display:flex;align-items:center;margin-bottom:14px}.sheet-head h2{flex:1;font-size:19px;margin:0}
+.fechar{border:0;border-radius:999px;background:var(--surface2);color:var(--dim);padding:8px 14px;font-weight:800;min-height:40px;cursor:pointer}
+.campo{margin-bottom:14px}.campo label{display:block;margin-bottom:6px;font-size:14px;font-weight:700;color:var(--dim)}
+.campo input,.campo select{width:100%;border:0;border-radius:16px;background:var(--surface2);color:var(--text);padding:13px 16px;font-size:16px;outline:none;box-shadow:inset 0 0 0 1px var(--border);min-height:48px}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:999px;background:var(--surface2);padding:4px;margin-bottom:14px}
+.seg button{border:0;border-radius:999px;background:transparent;color:var(--dim);padding:10px 6px;font-weight:800;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.salvar{width:100%;border:0;border-radius:999px;padding:15px;font-size:16px;font-weight:800;color:#fff;background:var(--felt);cursor:pointer}
+.apagar{width:100%;border:0;background:none;padding:12px;font-weight:700;color:var(--neg);margin-top:6px;cursor:pointer}
+.apagar.confirmar{background:var(--neg);color:#fff;border-radius:999px;font-weight:800}
+.erro{display:none;color:var(--neg);font-weight:700;font-size:14px;margin:0 0 12px}.erro.show{display:block}
+.icones{display:flex;flex-wrap:wrap;gap:8px}.icones button{border:0;border-radius:14px;background:var(--surface2);font-size:22px;width:48px;height:48px;cursor:pointer}
+.icones button.on{box-shadow:inset 0 0 0 2px var(--gold)}
+.switch{display:flex;align-items:center;gap:12px;background:var(--surface2);border-radius:16px;padding:13px 14px;font-weight:700;cursor:pointer}
+.switch input{width:24px;height:24px;accent-color:var(--gold)}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:104px;background:#1d241f;color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.versao{text-align:center;color:var(--dim);font-size:12px;margin:18px 0 4px}
+.pin-input{text-align:center;font-size:30px!important;letter-spacing:.5em;font-weight:900}
+</style>
+</head>
+<body>
+<header>
+  <div style="flex:1"><h1>📒 Meu Livro Caixa</h1><div class="sub">Entradas, saídas e contas num lugar só</div></div>
+  <button class="icon-btn" id="btn-olho" aria-label="Mostrar ou ocultar categorias privadas">🙈</button>
+  <button class="icon-btn" id="btn-ajustes" aria-label="Ajustes">⚙️</button>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script>
+(function(){
+"use strict";
+var KEY="meu-livro-caixa-v1";
+var ABAS=[["geral","🏠","Visão geral"],["lancamentos","🧾","Lançamentos"],["contas","📅","Contas"],["graficos","📊","Gráficos"],["categorias","🏷️","Categorias"]];
+var ICONES=["💳","🎰","🏠","🛒","🚗","❤️","🎉","🧾","💰","🏷️","🍔","💡","📱","🎓","🐶","✈️","👕","💊","🏋️","🎁","➕","➖","⭐","🔧"];
+var CORES=["#c9971c","#1e7d46","#b3261e","#2563eb","#7c3aed","#db2777","#ea580c","#0891b2","#65a30d","#57534e"];
+var state=null, aba="geral", desbloqueado=false, timerBloqueio=null;
+var hoje=new Date(), mesSel=hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0");
+var anoGrafico=hoje.getFullYear(), busca="", filtroTipo=null, filtroStatus=null;
+
+function categoriasPadrao(){
+  var base=[
+    ["Salário","entrada","💰",false],["Vendas","entrada","🏷️",false],
+    ["Cassinos / Jogos","entrada","🎰",true],["Outras entradas","entrada","➕",false],
+    ["Casa","saida","🏠",false],["Mercado","saida","🛒",false],
+    ["Carro","saida","🚗",false],["Cartão","saida","💳",false],
+    ["Saúde","saida","❤️",false],["Lazer","saida","🎉",false],
+    ["Contas fixas","saida","🧾",false],
+    ["Cassinos / Jogos","saida","🎰",true],["Outras saídas","saida","➖",false]];
+  return base.map(function(c,i){return{id:i+1,nome:c[0],tipo:c[1],icone:c[2],cor:CORES[i%CORES.length],privada:c[3]};});
+}
+function estadoInicial(){
+  var cats=categoriasPadrao();
+  return{saldoInicialCents:0,metaCents:0,pinHash:"",categorias:cats,itens:[],
+    seqCat:cats.length+1,seqItem:1};
+}
+function sanitize(d){
+  var s=estadoInicial();
+  if(!d||typeof d!=="object")return s;
+  s.saldoInicialCents=Math.round(Number(d.saldoInicialCents))||0;
+  s.metaCents=Math.max(0,Math.round(Number(d.metaCents))||0);
+  s.pinHash=typeof d.pinHash==="string"?d.pinHash:"";
+  if(Array.isArray(d.categorias)&&d.categorias.length){
+    s.categorias=d.categorias.filter(function(c){return c&&typeof c.nome==="string"&&c.nome.trim();})
+      .map(function(c){return{id:Number(c.id)||0,nome:c.nome.trim().slice(0,60),
+        tipo:c.tipo==="entrada"?"entrada":"saida",
+        icone:typeof c.icone==="string"&&c.icone?c.icone:"🏷️",
+        cor:typeof c.cor==="string"?c.cor:CORES[0],privada:!!c.privada};});
+  }
+  var ids={};s.categorias.forEach(function(c){ids[c.id]=true;});
+  s.itens=(Array.isArray(d.itens)?d.itens:[]).filter(function(i){
+    return i&&typeof i.descricao==="string"&&i.descricao.trim()&&
+      typeof i.data==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(i.data)&&
+      Math.round(Number(i.valorCents))>0;
+  }).map(function(i){return{id:Number(i.id)||0,
+    tipo:i.tipo==="entrada"?"entrada":"saida",
+    descricao:i.descricao.trim().slice(0,90),
+    valorCents:Math.round(Number(i.valorCents)),data:i.data,
+    categoriaId:ids[i.categoriaId]?Number(i.categoriaId):null,
+    forma:typeof i.forma==="string"?i.forma.slice(0,30):"",
+    status:i.status==="pago"?"pago":"pendente",fixa:!!i.fixa,
+    parcelaAtual:Math.max(0,Math.round(Number(i.parcelaAtual))||0),
+    parcelaTotal:Math.max(0,Math.round(Number(i.parcelaTotal))||0),
+    diaVencimento:Math.min(31,Math.max(0,Math.round(Number(i.diaVencimento))||0))};});
+  s.seqCat=Math.max(Number(d.seqCat)||0,
+    s.categorias.reduce(function(m,c){return Math.max(m,c.id);},0)+1);
+  s.seqItem=Math.max(Number(d.seqItem)||0,
+    s.itens.reduce(function(m,i){return Math.max(m,i.id);},0)+1);
+  return s;
+}
+function load(){
+  try{var raw=localStorage.getItem(KEY);state=raw?sanitize(JSON.parse(raw)):estadoInicial();}
+  catch(e){state=estadoInicial();}
+  save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmt(cents){var v=(cents||0)/100;return v.toLocaleString("pt-BR",
+  {style:"currency",currency:"BRL"});}
+function fmtSigned(cents){return(cents>0?"+ ":"")+fmt(cents);}
+function parseValor(txt){
+  if(typeof txt!=="string")return 0;
+  var limpo=txt.replace(/[^\d,.-]/g,"").trim();
+  if(!limpo)return 0;
+  if(limpo.indexOf(",")>=0)limpo=limpo.replace(/\./g,"").replace(",",".");
+  var n=parseFloat(limpo);return isFinite(n)?Math.round(n*100):0;
+}
+function valorInput(cents){return cents? (cents/100).toFixed(2).replace(".",","):"";}
+function fmtData(iso){var p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0];}
+function nomeMes(ym){var p=ym.split("-");
+  return new Date(Number(p[0]),Number(p[1])-1,1)
+    .toLocaleDateString("pt-BR",{month:"long",year:"numeric"});}
+function somarMes(ym,delta){var p=ym.split("-");
+  var d=new Date(Number(p[0]),Number(p[1])-1+delta,1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function dataMesSeguinte(iso,dia){
+  var p=iso.split("-"),ano=Number(p[0]),mes=Number(p[1]);
+  var alvo=dia||Number(p[2]);
+  var ultimo=new Date(ano,mes+1,0).getDate();
+  var d=new Date(ano,mes,Math.min(alvo,ultimo));
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0");
+}
+function hojeISO(){var d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0");}
+function hashPin(pin){var h=2166136261,s="livro-caixa|"+pin;
+  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+  return "h"+(h>>>0).toString(16);}
+function catPorId(id){return state.categorias.filter(function(c){return c.id===id;})[0]||null;}
+function itemPrivado(i){var c=catPorId(i.categoriaId);return !!(c&&c.privada);}
+function itensVisiveis(){return state.itens.filter(function(i){
+  return desbloqueado||!itemPrivado(i);});}
+function catsVisiveis(){return state.categorias.filter(function(c){
+  return desbloqueado||!c.privada;});}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;
+  t.classList.add("show");setTimeout(function(){t.classList.remove("show");},2600);}
+
+function totais(itens){
+  var t={entrou:0,saiu:0,pendEntra:0,pendSai:0};
+  itens.forEach(function(i){
+    if(i.status==="pago"){if(i.tipo==="entrada")t.entrou+=i.valorCents;else t.saiu+=i.valorCents;}
+    else{if(i.tipo==="entrada")t.pendEntra+=i.valorCents;else t.pendSai+=i.valorCents;}
+  });
+  t.resultado=t.entrou-t.saiu;return t;
+}
+function saldoAtual(){
+  var t=totais(itensVisiveis());return state.saldoInicialCents+t.resultado;
+}
+function itemHTML(i){
+  var c=catPorId(i.categoriaId);
+  var vencida=i.status==="pendente"&&i.data<hojeISO();
+  var selo=i.status==="pago"?'<span class="selo pago">Pago</span>'
+    :vencida?'<span class="selo vencida">Vencida</span>'
+    :'<span class="selo pendente">Pendente</span>';
+  var parc=i.parcelaTotal>1?'<span class="selo">Parcela '+i.parcelaAtual+"/"+i.parcelaTotal+"</span>":"";
+  var fixa=i.fixa?'<span class="selo">Fixa mensal</span>':"";
+  return '<button type="button" class="item" data-act="editar-item" data-id="'+i.id+'">'+
+    '<span class="ic">'+esc(c?c.icone:(i.tipo==="entrada"?"➕":"➖"))+'</span>'+
+    '<span class="grow"><span class="t1">'+esc(i.descricao)+selo+parc+fixa+'</span>'+
+    '<span class="t2">'+fmtData(i.data)+(c?" · "+esc(c.nome):"")+
+    (i.forma?" · "+esc(i.forma):"")+'</span></span>'+
+    '<span class="valor '+(i.tipo==="entrada"?"pos":"neg")+'">'+
+    (i.tipo==="entrada"?"+ ":"− ")+esc(fmt(i.valorCents))+"</span></button>";
+}
+function mesNavHTML(){
+  return '<div class="mes-nav"><button type="button" data-act="mes-ant" aria-label="Mês anterior">‹</button>'+
+    "<b>"+esc(nomeMes(mesSel))+'</b>'+
+    '<button type="button" data-act="mes-prox" aria-label="Próximo mês">›</button></div>';
+}
+function renderGeral(){
+  var vis=itensVisiveis();
+  var mesAtual=hojeISO().slice(0,7);
+  var doMes=vis.filter(function(i){return i.data.slice(0,7)===mesAtual;});
+  var tm=totais(doMes);
+  var ano=hoje.getFullYear();
+  var doAno=vis.filter(function(i){return Number(i.data.slice(0,4))===ano;});
+  var ta=totais(doAno);
+  var saldo=saldoAtual();
+  var html='<section><div class="card saldo-card"><p class="k">Saldo atual</p>'+
+    '<p class="v">'+esc(fmt(saldo))+'</p>'+
+    '<div class="totais">'+
+    '<div><p class="k">Entrou no mês</p><p class="v pos">'+esc(fmt(tm.entrou))+'</p></div>'+
+    '<div><p class="k">Saiu no mês</p><p class="v neg">'+esc(fmt(tm.saiu))+'</p></div>'+
+    '<div><p class="k">Resultado</p><p class="v '+(tm.resultado<0?"neg":"pos")+'">'+
+    esc(fmtSigned(tm.resultado))+"</p></div></div>"+
+    '<p style="margin:12px 0 0;font-size:14px;color:#a8c3b2">Pendente no mês: '+
+    "a receber "+esc(fmt(tm.pendEntra))+" · a pagar "+esc(fmt(tm.pendSai))+"</p></div>"+
+    '<div class="acoes"><button type="button" class="btn entrada" data-act="novo-item" data-tipo="entrada">+ Entrada</button>'+
+    '<button type="button" class="btn saida" data-act="novo-item" data-tipo="saida">− Saída</button></div>';
+  if(state.metaCents>0){
+    var pct=Math.max(0,Math.min(100,Math.round(tm.resultado/state.metaCents*100)));
+    html+='<div class="card"><b>Meta de economia do mês</b>'+
+      '<div class="barra"><i style="width:'+pct+'%"></i></div>'+
+      '<span class="sub">'+esc(fmt(tm.resultado))+" de "+esc(fmt(state.metaCents))+
+      " ("+pct+"%)</span></div>";
+  }
+  html+='<div class="card"><div class="sec-head" style="margin:0 0 8px"><h2>Acumulado de '+ano+'</h2></div>'+
+    '<div class="totais" style="margin:0">'+
+    '<div><p class="k" style="color:var(--dim)">Entrou</p><p class="v pos">'+esc(fmt(ta.entrou))+'</p></div>'+
+    '<div><p class="k" style="color:var(--dim)">Saiu</p><p class="v neg">'+esc(fmt(ta.saiu))+'</p></div>'+
+    '<div><p class="k" style="color:var(--dim)">Resultado</p><p class="v '+(ta.resultado<0?"neg":"pos")+'">'+
+    esc(fmtSigned(ta.resultado))+"</p></div></div>"+
+    '<p class="sub" style="margin:10px 0 0">Pendente no ano: a receber '+esc(fmt(ta.pendEntra))+
+    " · a pagar "+esc(fmt(ta.pendSai))+"</p></div>";
+  var proximas=vis.filter(function(i){return i.status==="pendente"&&
+      i.data.slice(0,7)===mesAtual;})
+    .sort(function(a,b){return a.data<b.data?-1:1;});
+  html+='<div class="sec-head"><h2>Contas do mês</h2></div>';
+  html+=proximas.length?proximas.map(itemHTML).join("")
+    :'<div class="vazio">Nenhuma conta pendente neste mês. 🎉</div>';
+  html+="</section>";return html;
+}
+function renderLancamentos(){
+  var itens=itensVisiveis().filter(function(i){return i.data.slice(0,7)===mesSel;});
+  var filtrados=itens.filter(function(i){
+    if(filtroTipo&&i.tipo!==filtroTipo)return false;
+    if(filtroStatus&&i.status!==filtroStatus)return false;
+    if(busca&&i.descricao.toLowerCase().indexOf(busca.toLowerCase())<0)return false;
+    return true;
+  }).sort(function(a,b){return a.data===b.data?b.id-a.id:(a.data<b.data?1:-1);});
+  var t=totais(itens);
+  var html="<section>"+mesNavHTML()+
+    '<div class="card"><div class="totais" style="margin:0">'+
+    '<div><p class="k" style="color:var(--dim)">Entrou</p><p class="v pos">'+esc(fmt(t.entrou))+'</p></div>'+
+    '<div><p class="k" style="color:var(--dim)">Saiu</p><p class="v neg">'+esc(fmt(t.saiu))+'</p></div>'+
+    '<div><p class="k" style="color:var(--dim)">Resultado</p><p class="v '+(t.resultado<0?"neg":"pos")+'">'+
+    esc(fmtSigned(t.resultado))+"</p></div></div>"+
+    '<p class="sub" style="margin:10px 0 0">Pendente: a receber '+esc(fmt(t.pendEntra))+
+    " · a pagar "+esc(fmt(t.pendSai))+"</p></div>"+
+    '<div class="acoes"><button type="button" class="btn entrada" data-act="novo-item" data-tipo="entrada">+ Entrada</button>'+
+    '<button type="button" class="btn saida" data-act="novo-item" data-tipo="saida">− Saída</button></div>'+
+    '<div class="campo"><input id="busca" placeholder="Buscar lançamento…" value="'+esc(busca)+'"></div>'+
+    '<div class="filtros">'+
+    '<button type="button" class="fchip'+(!filtroTipo&&!filtroStatus?" on":"")+'" data-act="filtro-todos">Todos</button>'+
+    '<button type="button" class="fchip'+(filtroTipo==="entrada"?" on":"")+'" data-act="filtro-tipo" data-tipo="entrada">Entradas</button>'+
+    '<button type="button" class="fchip'+(filtroTipo==="saida"?" on":"")+'" data-act="filtro-tipo" data-tipo="saida">Saídas</button>'+
+    '<button type="button" class="fchip'+(filtroStatus==="pendente"?" on":"")+'" data-act="filtro-status" data-status="pendente">Pendentes</button>'+
+    '<button type="button" class="fchip'+(filtroStatus==="pago"?" on":"")+'" data-act="filtro-status" data-status="pago">Pagos</button></div>';
+  html+=filtrados.length?filtrados.map(itemHTML).join("")
+    :'<div class="vazio">Nenhum lançamento neste mês nesse filtro.</div>';
+  return html+"</section>";
+}
+function renderContas(){
+  var itens=itensVisiveis().filter(function(i){return i.data.slice(0,7)===mesSel;})
+    .sort(function(a,b){return a.data<b.data?-1:1;});
+  var t=totais(itens);
+  var parcelamentos=itensVisiveis().filter(function(i){
+    return i.status==="pendente"&&i.parcelaTotal>1;});
+  var faltaParcelas=parcelamentos.reduce(function(s,i){
+    return s+i.valorCents*(i.parcelaTotal-i.parcelaAtual+1);},0);
+  var html="<section>"+mesNavHTML()+
+    '<p class="sub">Só aparece a conta/parcela do mês selecionado. Baixar aqui baixa nos Lançamentos também, e vice-versa.</p>'+
+    '<div class="card"><div class="totais" style="margin:0">'+
+    '<div><p class="k" style="color:var(--dim)">A pagar</p><p class="v neg">'+esc(fmt(t.pendSai))+'</p></div>'+
+    '<div><p class="k" style="color:var(--dim)">A receber</p><p class="v pos">'+esc(fmt(t.pendEntra))+'</p></div>'+
+    '<div><p class="k" style="color:var(--dim)">Parcelamentos</p><p class="v">'+esc(fmt(faltaParcelas))+"</p></div></div>"+
+    '<p class="sub" style="margin:10px 0 0">Total que ainda falta nos parcelamentos em andamento.</p></div>'+
+    '<div class="acoes"><button type="button" class="btn ouro" data-act="nova-conta">+ Nova conta</button>'+
+    '<button type="button" class="btn" data-act="novo-parcelamento">+ Parcelamento já começado</button></div>';
+  html+=itens.length?itens.map(function(i){
+    return itemHTML(i).replace("</button>",
+      "")+'<div style="display:flex;gap:8px;margin:-2px 0 14px">'+
+      (i.status==="pendente"
+        ?'<button type="button" class="btn '+(i.tipo==="entrada"?"entrada":"ouro")+
+          '" style="flex:1;padding:11px" data-act="baixar-item" data-id="'+i.id+'">'+
+          (i.tipo==="entrada"?"Recebi ✓":"Paguei ✓")+"</button>"
+        :'<button type="button" class="btn" style="flex:1;padding:11px" data-act="reabrir-item" data-id="'+
+          i.id+'">Reabrir</button>')+"</div>";
+  }).join(""):'<div class="vazio">Nenhuma conta neste mês.</div>';
+  return html+"</section>";
+}
+function renderGraficos(){
+  var vis=itensVisiveis();
+  var mesAtual=hojeISO().slice(0,7);
+  var saidasMes=vis.filter(function(i){return i.tipo==="saida"&&i.status==="pago"&&
+    i.data.slice(0,7)===mesAtual;});
+  var porCat={};
+  saidasMes.forEach(function(i){var c=catPorId(i.categoriaId);
+    var nome=c?c.nome:"Sem categoria";
+    if(!porCat[nome])porCat[nome]={nome:nome,cor:c?c.cor:CORES[0],valor:0};
+    porCat[nome].valor+=i.valorCents;});
+  var cats=Object.keys(porCat).map(function(k){return porCat[k];})
+    .sort(function(a,b){return b.valor-a.valor;});
+  var totalCats=cats.reduce(function(s,c){return s+c.valor;},0);
+  var html="<section>"+'<div class="sec-head"><h2>Gastos por categoria — mês atual</h2></div>';
+  if(totalCats>0){
+    var acc=0,partes=cats.map(function(c){
+      var ini=acc/totalCats*360;acc+=c.valor;var fim=acc/totalCats*360;
+      return c.cor+" "+ini+"deg "+fim+"deg";});
+    html+='<div class="card"><div class="pizza" style="background:conic-gradient('+
+      partes.join(",")+')"></div><div class="legenda">'+cats.map(function(c){
+        return '<div><span class="ponto" style="background:'+c.cor+'"></span>'+
+          '<span class="grow">'+esc(c.nome)+'</span><b>'+esc(fmt(c.valor))+"</b></div>";
+      }).join("")+"</div></div>";
+  }else html+='<div class="vazio">Sem saídas pagas neste mês ainda.</div>';
+
+  var meses=[];for(var k=5;k>=0;k--)meses.push(somarMes(mesAtual,-k));
+  var dadosMeses=meses.map(function(m){
+    var t=totais(vis.filter(function(i){return i.data.slice(0,7)===m;}));
+    return{mes:m,entrou:t.entrou,saiu:t.saiu};});
+  var maxBar=Math.max(1,Math.max.apply(null,dadosMeses.map(function(d){
+    return Math.max(d.entrou,d.saiu);})));
+  html+='<div class="sec-head"><h2>Entradas × saídas — 6 meses</h2></div><div class="card"><div class="barras">'+
+    dadosMeses.map(function(d){
+      return '<div class="col"><div class="par">'+
+        '<div class="b" style="background:var(--pos);height:'+Math.max(2,d.entrou/maxBar*96)+'px"></div>'+
+        '<div class="b" style="background:var(--neg);height:'+Math.max(2,d.saiu/maxBar*96)+'px"></div></div>'+
+        '<span class="rot">'+esc(nomeMes(d.mes).slice(0,3))+"</span></div>";
+    }).join("")+'</div><p class="sub" style="margin:8px 0 0">Verde: entrou · Vermelho: saiu (só pagos/recebidos)</p></div>';
+
+  var doAno=vis.filter(function(i){return Number(i.data.slice(0,4))===anoGrafico;});
+  var ta=totais(doAno),acumulado=0;
+  html+='<div class="sec-head"><h2>Acumulado do ano</h2></div><div class="card">'+
+    '<div class="mes-nav"><button type="button" data-act="ano-ant" aria-label="Ano anterior">‹</button>'+
+    "<b>"+anoGrafico+'</b><button type="button" data-act="ano-prox" aria-label="Próximo ano">›</button></div>'+
+    '<div class="totais" style="margin:0 0 10px">'+
+    '<div><p class="k" style="color:var(--dim)">Entrou</p><p class="v pos">'+esc(fmt(ta.entrou))+'</p></div>'+
+    '<div><p class="k" style="color:var(--dim)">Saiu</p><p class="v neg">'+esc(fmt(ta.saiu))+'</p></div>'+
+    '<div><p class="k" style="color:var(--dim)">Resultado</p><p class="v '+(ta.resultado<0?"neg":"pos")+'">'+
+    esc(fmtSigned(ta.resultado))+"</p></div></div>";
+  for(var m=1;m<=12;m++){
+    var ym=anoGrafico+"-"+String(m).padStart(2,"0");
+    var tm=totais(vis.filter(function(i){return i.data.slice(0,7)===ym;}));
+    acumulado+=tm.resultado;
+    html+='<div class="linha-mes"><span class="grow">'+esc(nomeMes(ym).split(" de ")[0])+'</span>'+
+      '<span class="'+(tm.resultado<0?"neg":"pos")+'">'+esc(fmtSigned(tm.resultado))+'</span>'+
+      "<b>"+esc(fmtSigned(acumulado))+"</b></div>";
+  }
+  html+='<p class="sub" style="margin:10px 0 0">Pendente no ano: a receber '+esc(fmt(ta.pendEntra))+
+    " · a pagar "+esc(fmt(ta.pendSai))+"</p></div></section>";
+  return html;
+}
+function renderCategorias(){
+  if(!desbloqueado){
+    return '<section><div class="vazio"><h3>🔒 Categorias bloqueadas</h3>'+
+      "<p>Esta aba só abre com a tua senha.</p>"+
+      '<button type="button" class="btn ouro" data-act="desbloquear">Colocar a senha</button></div></section>';
+  }
+  var html='<section><div class="sec-head"><h2>Categorias</h2>'+
+    '<button type="button" class="btn-nova" data-act="nova-categoria">+ Nova</button></div>'+
+    '<p class="sub">Categoria marcada como privada some de tudo quando o olho está fechado.</p>';
+  ["entrada","saida"].forEach(function(tipo){
+    html+='<div class="sec-head"><h2>'+(tipo==="entrada"?"Entradas":"Saídas")+"</h2></div>";
+    html+=state.categorias.filter(function(c){return c.tipo===tipo;}).map(function(c){
+      return '<button type="button" class="item" data-act="editar-categoria" data-id="'+c.id+'">'+
+        '<span class="ic">'+esc(c.icone)+'</span><span class="grow"><span class="t1">'+
+        esc(c.nome)+(c.privada?'<span class="selo">🔒 Privada</span>':"")+"</span></span>"+
+        '<span aria-hidden="true">›</span></button>';
+    }).join("");
+  });
+  return html+"</section>";
+}
+function render(){
+  document.getElementById("btn-olho").textContent=desbloqueado?"👁️":"🙈";
+  document.getElementById("tabs").innerHTML=ABAS.map(function(a){
+    var rotulo=a[2]+(a[0]==="categorias"&&!desbloqueado?" 🔒":"");
+    return '<button type="button" data-act="aba" data-aba="'+a[0]+'" class="'+
+      (aba===a[0]?"on":"")+'"><span class="ic">'+a[1]+"</span>"+esc(rotulo)+"</button>";
+  }).join("");
+  var app=document.getElementById("app");
+  app.innerHTML=(aba==="geral"?renderGeral():aba==="lancamentos"?renderLancamentos():
+    aba==="contas"?renderContas():aba==="graficos"?renderGraficos():renderCategorias())+
+    '<p class="versao">Versão 31/12 — Meu Livro Caixa</p>';
+  var buscaEl=document.getElementById("busca");
+  if(buscaEl)buscaEl.addEventListener("input",function(e){
+    busca=e.target.value;var pos=buscaEl.selectionStart;render();
+    var novo=document.getElementById("busca");if(novo){novo.focus();
+      try{novo.setSelectionRange(pos,pos);}catch(err){}}});
+}
+
+var overlay=document.getElementById("overlay");
+function abrirSheet(titulo,corpo){
+  overlay.innerHTML='<div class="sheet"><div class="sheet-head"><h2>'+esc(titulo)+
+    '</h2><button type="button" class="fechar" data-act="fechar">Fechar</button></div>'+corpo+"</div>";
+  overlay.classList.add("open");
+}
+function fecharSheet(){overlay.classList.remove("open");overlay.innerHTML="";}
+function campo(id,label,input){
+  return '<div class="campo"><label for="'+id+'">'+esc(label)+"</label>"+input+"</div>";
+}
+function mostrarErro(msg){var e=document.getElementById("form-erro");
+  if(e){e.textContent=msg;e.classList.add("show");}}
+function agendarBloqueio(){
+  clearTimeout(timerBloqueio);
+  if(desbloqueado)timerBloqueio=setTimeout(function(){bloquear();},5*60*1000);
+}
+function bloquear(){desbloqueado=false;render();}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&desbloqueado)bloquear();});
+["click","touchstart","keydown"].forEach(function(ev){
+  document.addEventListener(ev,agendarBloqueio,{passive:true});});
+
+function sheetSenha(modo,aoConfirmar){
+  var criar=modo==="criar";
+  abrirSheet(criar?"Criar senha":"Colocar a senha",
+    '<form id="form-senha"><p class="sub">'+(criar?
+      "Cria uma senha de 4 dígitos pra proteger as categorias privadas e a aba Categorias. Guarda bem: sem ela não dá pra revelar o que está oculto.":
+      "Digita tua senha de 4 dígitos pra revelar as categorias privadas.")+"</p>"+
+    campo("pin",criar?"Nova senha (4 dígitos)":"Senha",
+      '<input id="pin" class="pin-input" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">')+
+    (criar?campo("pin2","Repete a senha",
+      '<input id="pin2" class="pin-input" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">'):"")+
+    '<p class="erro" id="form-erro" role="alert"></p>'+
+    '<button type="submit" class="salvar">'+(criar?"Criar senha":"Desbloquear")+"</button></form>");
+  document.getElementById("pin").focus();
+  document.getElementById("form-senha").addEventListener("submit",function(e){
+    e.preventDefault();
+    var pin=document.getElementById("pin").value.trim();
+    if(!/^\d{4}$/.test(pin)){mostrarErro("A senha precisa ter 4 dígitos.");return;}
+    if(criar){
+      if(pin!==document.getElementById("pin2").value.trim()){
+        mostrarErro("As senhas não conferem.");return;}
+      state.pinHash=hashPin(pin);save();desbloqueado=true;agendarBloqueio();
+      fecharSheet();render();toast("Senha criada ✓");
+      if(aoConfirmar)aoConfirmar();
+    }else{
+      if(hashPin(pin)!==state.pinHash){mostrarErro("Senha incorreta.");return;}
+      desbloqueado=true;agendarBloqueio();fecharSheet();render();
+      toast("Desbloqueado ✓");
+      if(aoConfirmar)aoConfirmar();
+    }
+  });
+}
+function pedirDesbloqueio(aoConfirmar){
+  if(desbloqueado){if(aoConfirmar)aoConfirmar();return;}
+  if(!state.pinHash)sheetSenha("criar",aoConfirmar);
+  else sheetSenha("abrir",aoConfirmar);
+}
+
+function opcoesCategorias(tipo,selecionada){
+  return catsVisiveis().filter(function(c){return c.tipo===tipo;}).map(function(c){
+    return '<option value="'+c.id+'"'+(c.id===selecionada?" selected":"")+">"+
+      esc(c.icone+" "+c.nome)+(c.privada?" 🔒":"")+"</option>";
+  }).join("")+'<option value="">Sem categoria</option>';
+}
+function sheetItem(item,tipoInicial){
+  var tipo=item?item.tipo:(tipoInicial||"saida");
+  var html='<form id="form-item">'+
+    '<div class="seg" role="group" aria-label="Tipo">'+
+    '<button type="button" data-tipo-form="entrada" aria-pressed="'+(tipo==="entrada")+'">Entrada</button>'+
+    '<button type="button" data-tipo-form="saida" aria-pressed="'+(tipo==="saida")+'">Saída</button></div>'+
+    campo("item-desc","Descrição",'<input id="item-desc" value="'+
+      esc(item?item.descricao:"")+'" placeholder="Ex.: Salário, mercado, luz…" autocomplete="off">')+
+    '<div class="dois">'+
+    campo("item-valor","Valor (R$)",'<input id="item-valor" inputmode="decimal" value="'+
+      esc(item?valorInput(item.valorCents):"")+'" placeholder="0,00" autocomplete="off">')+
+    campo("item-data","Data / vencimento",'<input id="item-data" type="date" value="'+
+      esc(item?item.data:hojeISO())+'">')+"</div>"+
+    campo("item-cat","Categoria",'<select id="item-cat">'+
+      opcoesCategorias(tipo,item?item.categoriaId:null)+"</select>")+
+    '<div class="dois">'+
+    campo("item-status","Situação",'<select id="item-status">'+
+      '<option value="pendente"'+(!item||item.status==="pendente"?" selected":"")+">Pendente</option>"+
+      '<option value="pago"'+(item&&item.status==="pago"?" selected":"")+">Pago / recebido</option></select>")+
+    campo("item-forma","Forma — opcional",'<input id="item-forma" value="'+
+      esc(item?item.forma:"")+'" placeholder="Pix, cartão, dinheiro…" autocomplete="off">')+"</div>"+
+    '<div class="campo"><label class="switch"><input type="checkbox" id="item-fixa"'+
+      (item&&item.fixa?" checked":"")+"><span>Conta fixa mensal (repete todo mês ao baixar)</span></label></div>"+
+    '<p class="erro" id="form-erro" role="alert"></p>'+
+    '<button type="submit" class="salvar">'+(item?"Salvar":"Lançar")+"</button>";
+  if(item)html+='<button type="button" class="apagar" id="apagar-item">Apagar este lançamento</button>';
+  html+="</form>";
+  abrirSheet(item?"Editar lançamento":"Novo lançamento",html);
+  var tipoForm=tipo;
+  document.querySelectorAll("[data-tipo-form]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      tipoForm=btn.getAttribute("data-tipo-form");
+      document.querySelectorAll("[data-tipo-form]").forEach(function(b){
+        b.setAttribute("aria-pressed",String(b===btn));});
+      document.getElementById("item-cat").innerHTML=opcoesCategorias(tipoForm,null);
+    });
+  });
+  document.getElementById("form-item").addEventListener("submit",function(e){
+    e.preventDefault();
+    var desc=document.getElementById("item-desc").value.trim();
+    var valor=parseValor(document.getElementById("item-valor").value);
+    var data=document.getElementById("item-data").value;
+    if(!desc){mostrarErro("Diz o que é esse lançamento.");return;}
+    if(valor<=0){mostrarErro("Informa um valor maior que zero.");return;}
+    if(!data){mostrarErro("Informa a data.");return;}
+    var dados={tipo:tipoForm,descricao:desc.slice(0,90),valorCents:valor,data:data,
+      categoriaId:Number(document.getElementById("item-cat").value)||null,
+      status:document.getElementById("item-status").value,
+      forma:document.getElementById("item-forma").value.trim().slice(0,30),
+      fixa:document.getElementById("item-fixa").checked,
+      diaVencimento:Number(data.slice(8,10))};
+    if(item){Object.assign(item,dados);toast("Lançamento atualizado ✓");}
+    else{dados.id=state.seqItem++;dados.parcelaAtual=0;dados.parcelaTotal=0;
+      state.itens.push(dados);toast("Lançamento criado ✓");}
+    state=sanitize(state);save();fecharSheet();render();
+  });
+  if(item){
+    var btn=document.getElementById("apagar-item"),conf=false;
+    btn.addEventListener("click",function(){
+      if(!conf){conf=true;btn.textContent="Confirmar: apagar este lançamento";
+        btn.classList.add("confirmar");return;}
+      state.itens=state.itens.filter(function(i){return i.id!==item.id;});
+      save();fecharSheet();render();toast("Lançamento apagado");
+    });
+  }
+}
+function sheetParcelamento(){
+  var html='<form id="form-parc">'+
+    '<div class="seg" role="group" aria-label="Tipo">'+
+    '<button type="button" data-tipo-form="saida" aria-pressed="true">A pagar</button>'+
+    '<button type="button" data-tipo-form="entrada" aria-pressed="false">A receber</button></div>'+
+    campo("parc-desc","Nome do parcelamento",'<input id="parc-desc" placeholder="Ex.: Geladeira, celular, empréstimo…" autocomplete="off">')+
+    '<div class="dois">'+
+    campo("parc-valor","Valor de cada parcela (R$)",'<input id="parc-valor" inputmode="decimal" placeholder="0,00" autocomplete="off">')+
+    campo("parc-data","Vencimento da próxima",'<input id="parc-data" type="date" value="'+hojeISO()+'">')+"</div>"+
+    '<div class="dois">'+
+    campo("parc-atual","Estou na parcela nº",'<input id="parc-atual" inputmode="numeric" placeholder="Ex.: 7">')+
+    campo("parc-total","Total de parcelas",'<input id="parc-total" inputmode="numeric" placeholder="Ex.: 12">')+"</div>"+
+    campo("parc-cat","Categoria",'<select id="parc-cat">'+opcoesCategorias("saida",null)+"</select>")+
+    '<p class="sub" id="parc-previa"></p>'+
+    '<p class="erro" id="form-erro" role="alert"></p>'+
+    '<button type="submit" class="salvar">Cadastrar parcelamento</button></form>';
+  abrirSheet("Parcelamento já começado",html);
+  var tipoForm="saida";
+  function previa(){
+    var valor=parseValor(document.getElementById("parc-valor").value);
+    var atual=parseInt(document.getElementById("parc-atual").value,10)||0;
+    var total=parseInt(document.getElementById("parc-total").value,10)||0;
+    var el=document.getElementById("parc-previa");
+    if(valor>0&&atual>=1&&total>=atual){
+      var faltam=total-atual+1;
+      el.textContent="Faltam "+faltam+(faltam===1?" parcela":" parcelas")+
+        " · total restante "+fmt(valor*faltam)+
+        ". Só entra daqui pra frente, uma parcela por mês.";
+    }else el.textContent="As parcelas que já passaram não entram no caixa.";
+  }
+  ["parc-valor","parc-atual","parc-total"].forEach(function(id){
+    document.getElementById(id).addEventListener("input",previa);});
+  previa();
+  document.querySelectorAll("[data-tipo-form]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      tipoForm=btn.getAttribute("data-tipo-form");
+      document.querySelectorAll("[data-tipo-form]").forEach(function(b){
+        b.setAttribute("aria-pressed",String(b===btn));});
+      document.getElementById("parc-cat").innerHTML=opcoesCategorias(tipoForm,null);
+    });
+  });
+  document.getElementById("form-parc").addEventListener("submit",function(e){
+    e.preventDefault();
+    var desc=document.getElementById("parc-desc").value.trim();
+    var valor=parseValor(document.getElementById("parc-valor").value);
+    var data=document.getElementById("parc-data").value;
+    var atual=parseInt(document.getElementById("parc-atual").value,10)||0;
+    var total=parseInt(document.getElementById("parc-total").value,10)||0;
+    if(!desc){mostrarErro("Diz o nome do parcelamento.");return;}
+    if(valor<=0){mostrarErro("Informa o valor da parcela.");return;}
+    if(!data){mostrarErro("Informa o vencimento da próxima parcela.");return;}
+    if(atual<1||total<atual){mostrarErro("Confere os números: a parcela atual não pode passar do total.");return;}
+    state.itens.push({id:state.seqItem++,tipo:tipoForm,descricao:desc.slice(0,90),
+      valorCents:valor,data:data,
+      categoriaId:Number(document.getElementById("parc-cat").value)||null,
+      forma:"",status:"pendente",fixa:false,parcelaAtual:atual,parcelaTotal:total,
+      diaVencimento:Number(data.slice(8,10))});
+    state=sanitize(state);save();fecharSheet();render();
+    toast("Parcelamento cadastrado ✓");
+  });
+}
+function baixarItem(item){
+  item.status="pago";
+  if(item.parcelaTotal>1&&item.parcelaAtual<item.parcelaTotal){
+    state.itens.push({id:state.seqItem++,tipo:item.tipo,descricao:item.descricao,
+      valorCents:item.valorCents,
+      data:dataMesSeguinte(item.data,item.diaVencimento),
+      categoriaId:item.categoriaId,forma:item.forma,status:"pendente",fixa:false,
+      parcelaAtual:item.parcelaAtual+1,parcelaTotal:item.parcelaTotal,
+      diaVencimento:item.diaVencimento});
+  }else if(item.fixa){
+    state.itens.push({id:state.seqItem++,tipo:item.tipo,descricao:item.descricao,
+      valorCents:item.valorCents,
+      data:dataMesSeguinte(item.data,item.diaVencimento),
+      categoriaId:item.categoriaId,forma:item.forma,status:"pendente",fixa:true,
+      parcelaAtual:0,parcelaTotal:0,diaVencimento:item.diaVencimento});
+  }
+  state=sanitize(state);save();render();
+  toast(item.tipo==="entrada"?"Recebido ✓":"Pago ✓");
+}
+function sheetCategoria(cat){
+  var icone=cat?cat.icone:"💳",cor=cat?cat.cor:CORES[0],tipo=cat?cat.tipo:"saida";
+  var html='<form id="form-cat">'+
+    '<div class="seg" role="group" aria-label="Tipo">'+
+    '<button type="button" data-tipo-form="entrada" aria-pressed="'+(tipo==="entrada")+'">Entrada</button>'+
+    '<button type="button" data-tipo-form="saida" aria-pressed="'+(tipo==="saida")+'">Saída</button></div>'+
+    campo("cat-nome","Nome da categoria",'<input id="cat-nome" value="'+
+      esc(cat?cat.nome:"")+'" placeholder="Ex.: Cartão, mercado, salário…" autocomplete="off">')+
+    '<div class="campo"><label>Ícone</label><div class="icones" id="cat-icones">'+
+    ICONES.map(function(ic){return '<button type="button" data-icone="'+ic+'" class="'+
+      (ic===icone?"on":"")+'" aria-label="Ícone '+ic+'">'+ic+"</button>";}).join("")+"</div></div>"+
+    '<div class="campo"><label>Cor</label><div class="icones" id="cat-cores">'+
+    CORES.map(function(c){return '<button type="button" data-cor="'+c+'" class="'+
+      (c===cor?"on":"")+'" style="background:'+c+'" aria-label="Cor '+c+'"></button>';}).join("")+"</div></div>"+
+    '<div class="campo"><label class="switch"><input type="checkbox" id="cat-privada"'+
+      (cat&&cat.privada?" checked":"")+"><span>🔒 Categoria privada (some com o olho fechado)</span></label></div>"+
+    '<p class="erro" id="form-erro" role="alert"></p>'+
+    '<button type="submit" class="salvar">'+(cat?"Salvar categoria":"Criar categoria")+"</button>";
+  if(cat)html+='<button type="button" class="apagar" id="apagar-cat">Apagar esta categoria</button>';
+  html+="</form>";
+  abrirSheet(cat?"Editar categoria":"Nova categoria",html);
+  var tipoForm=tipo;
+  document.querySelectorAll("[data-tipo-form]").forEach(function(btn){
+    btn.addEventListener("click",function(){tipoForm=btn.getAttribute("data-tipo-form");
+      document.querySelectorAll("[data-tipo-form]").forEach(function(b){
+        b.setAttribute("aria-pressed",String(b===btn));});});
+  });
+  document.querySelectorAll("[data-icone]").forEach(function(btn){
+    btn.addEventListener("click",function(){icone=btn.getAttribute("data-icone");
+      document.querySelectorAll("[data-icone]").forEach(function(b){
+        b.classList.toggle("on",b===btn);});});
+  });
+  document.querySelectorAll("[data-cor]").forEach(function(btn){
+    btn.addEventListener("click",function(){cor=btn.getAttribute("data-cor");
+      document.querySelectorAll("[data-cor]").forEach(function(b){
+        b.classList.toggle("on",b===btn);});});
+  });
+  document.getElementById("form-cat").addEventListener("submit",function(e){
+    e.preventDefault();
+    var nome=document.getElementById("cat-nome").value.trim();
+    if(!nome){mostrarErro("Diz o nome da categoria.");return;}
+    var dados={nome:nome.slice(0,60),tipo:tipoForm,icone:icone,cor:cor,
+      privada:document.getElementById("cat-privada").checked};
+    if(cat){Object.assign(cat,dados);toast("Categoria atualizada ✓");}
+    else{dados.id=state.seqCat++;state.categorias.push(dados);toast("Categoria criada ✓");}
+    state=sanitize(state);save();fecharSheet();render();
+  });
+  if(cat){
+    var btn=document.getElementById("apagar-cat"),conf=false;
+    btn.addEventListener("click",function(){
+      if(!conf){conf=true;btn.textContent="Confirmar: apagar (lançamentos ficam sem categoria)";
+        btn.classList.add("confirmar");return;}
+      state.itens.forEach(function(i){if(i.categoriaId===cat.id)i.categoriaId=null;});
+      state.categorias=state.categorias.filter(function(c){return c.id!==cat.id;});
+      save();fecharSheet();render();toast("Categoria apagada");
+    });
+  }
+}
+function sheetAjustes(){
+  var html='<form id="form-ajustes">'+
+    campo("aj-saldo","Saldo inicial (R$)",'<input id="aj-saldo" inputmode="decimal" value="'+
+      esc(valorInput(state.saldoInicialCents))+'" placeholder="0,00">')+
+    campo("aj-meta","Meta de economia mensal (R$) — opcional",'<input id="aj-meta" inputmode="decimal" value="'+
+      esc(valorInput(state.metaCents))+'" placeholder="0,00">')+
+    '<button type="submit" class="salvar">Salvar ajustes</button></form>'+
+    '<div class="acoes"><button type="button" class="btn" data-act="trocar-senha">🔒 '+
+      (state.pinHash?"Trocar a senha":"Criar senha")+"</button>"+
+    '<button type="button" class="btn" data-act="exportar">⬇ Exportar backup</button></div>'+
+    '<button type="button" class="btn" style="width:100%" data-act="importar">⬆ Importar backup</button>'+
+    '<p class="sub" style="margin-top:14px">Os dados ficam salvos neste aparelho. '+
+    "Exporta um backup de vez em quando pra não perder nada se trocar de celular. "+
+    "O backup completo (com categorias privadas) pede a senha.</p>";
+  abrirSheet("Ajustes",html);
+  document.getElementById("form-ajustes").addEventListener("submit",function(e){
+    e.preventDefault();
+    state.saldoInicialCents=parseValor(document.getElementById("aj-saldo").value);
+    state.metaCents=Math.max(0,parseValor(document.getElementById("aj-meta").value));
+    save();fecharSheet();render();toast("Ajustes salvos ✓");
+  });
+}
+function exportar(){
+  var fazer=function(){
+    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="meu-livro-caixa-backup.json";a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    toast("Backup exportado ✓");
+  };
+  if(state.pinHash&&!desbloqueado)pedirDesbloqueio(fazer);else fazer();
+}
+document.getElementById("importFile").addEventListener("change",function(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var d=JSON.parse(reader.result);
+      if(!d||!Array.isArray(d.itens))throw new Error("inválido");
+      state=sanitize(d);desbloqueado=false;save();fecharSheet();render();
+      toast("Backup importado ✓");
+    }catch(err){toast("Arquivo de backup inválido");}
+  };
+  reader.readAsText(file);e.target.value="";
+});
+document.addEventListener("click",function(e){
+  var btn=e.target.closest("[data-act]");if(!btn)return;
+  var act=btn.getAttribute("data-act");
+  if(act==="fechar")fecharSheet();
+  else if(act==="aba"){
+    var nova=btn.getAttribute("data-aba");
+    if(nova==="categorias"&&!desbloqueado){pedirDesbloqueio(function(){
+      aba="categorias";render();});}
+    else{aba=nova;render();window.scrollTo(0,0);}
+  }
+  else if(act==="mes-ant"){mesSel=somarMes(mesSel,-1);render();}
+  else if(act==="mes-prox"){mesSel=somarMes(mesSel,1);render();}
+  else if(act==="ano-ant"){anoGrafico--;render();}
+  else if(act==="ano-prox"){anoGrafico++;render();}
+  else if(act==="novo-item")sheetItem(null,btn.getAttribute("data-tipo"));
+  else if(act==="nova-conta")sheetItem(null,"saida");
+  else if(act==="novo-parcelamento")sheetParcelamento();
+  else if(act==="editar-item"){
+    var id=Number(btn.getAttribute("data-id"));
+    sheetItem(state.itens.filter(function(i){return i.id===id;})[0]||null);
+  }
+  else if(act==="baixar-item"){
+    var bid=Number(btn.getAttribute("data-id"));
+    var item=state.itens.filter(function(i){return i.id===bid;})[0];
+    if(item)baixarItem(item);
+  }
+  else if(act==="reabrir-item"){
+    var rid=Number(btn.getAttribute("data-id"));
+    var ritem=state.itens.filter(function(i){return i.id===rid;})[0];
+    if(ritem){ritem.status="pendente";save();render();}
+  }
+  else if(act==="filtro-todos"){filtroTipo=filtroStatus=null;render();}
+  else if(act==="filtro-tipo"){
+    var t=btn.getAttribute("data-tipo");
+    filtroTipo=filtroTipo===t?null:t;render();
+  }
+  else if(act==="filtro-status"){
+    var s=btn.getAttribute("data-status");
+    filtroStatus=filtroStatus===s?null:s;render();
+  }
+  else if(act==="nova-categoria")sheetCategoria(null);
+  else if(act==="editar-categoria"){
+    var cid=Number(btn.getAttribute("data-id"));
+    sheetCategoria(state.categorias.filter(function(c){return c.id===cid;})[0]||null);
+  }
+  else if(act==="desbloquear")pedirDesbloqueio(function(){render();});
+  else if(act==="trocar-senha"){
+    if(state.pinHash&&!desbloqueado)pedirDesbloqueio(function(){sheetSenha("criar");});
+    else sheetSenha("criar");
+  }
+  else if(act==="exportar")exportar();
+  else if(act==="importar")document.getElementById("importFile").click();
+});
+overlay.addEventListener("click",function(e){if(e.target===overlay)fecharSheet();});
+document.getElementById("btn-olho").addEventListener("click",function(){
+  if(desbloqueado){bloquear();toast("Categorias privadas ocultas 🙈");}
+  else pedirDesbloqueio(function(){render();});
+});
+document.getElementById("btn-ajustes").addEventListener("click",sheetAjustes);
+if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname)){
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+load();render();
+})();
+</script>
+</body>
+</html>
